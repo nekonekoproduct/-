@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>食糧配分のジレンマ - 世代間の契約</title>
+    <title>【持続の道 vs 慈愛の道】20世代の倫理的ジレンマ</title>
     
     <style>
         body {
@@ -15,7 +15,7 @@
             line-height: 1.6;
         }
         .container {
-            max-width: 800px;
+            max-width: 900px;
             margin: auto;
             background: #fff;
             padding: 30px;
@@ -29,14 +29,40 @@
             padding-bottom: 15px;
             margin-bottom: 25px;
         }
-        p {
-            margin-bottom: 15px;
-        }
-        .controls {
+        .info-box {
             display: flex;
             justify-content: space-around;
-            gap: 20px;
+            background: #e9f5ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #1a56a0;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .stat-good { color: #2ecc71; }
+        .stat-bad { color: #e74c3c; }
+        .controls {
+            text-align: center;
             margin: 30px 0;
+            padding: 20px;
+            border: 2px dashed #a0c3e8;
+            border-radius: 10px;
+        }
+        .controls h2 {
+            color: #4a90e2;
+            margin-top: 0;
+            font-size: 20px;
         }
         button {
             padding: 15px 25px;
@@ -46,89 +72,176 @@
             border: none;
             border-radius: 8px;
             transition: transform 0.1s, box-shadow 0.1s;
-            flex-grow: 1;
+            margin: 10px;
+            min-width: 300px;
+            box-shadow: 0 4px #4a4a4a;
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        button:hover {
+            opacity: 0.9;
         }
         button:active {
             transform: translateY(1px);
             box-shadow: none;
         }
-        #fairButton {
-            background-color: #2ecc71; /* 緑 */
-            color: white;
-            box-shadow: 0 4px #27ad60;
-        }
-        #emotionalButton {
-            background-color: #e74c3c; /* 赤 */
-            color: white;
-            box-shadow: 0 4px #c0392b;
-        }
-        .result-box {
-            border: 2px solid #4a90e2;
-            padding: 25px;
-            margin-top: 30px;
-            border-radius: 10px;
-            background-color: #e9f5ff;
-        }
-        .result-label {
-            font-weight: bold;
-            display: block;
-            margin-top: 15px;
-            color: #1a56a0;
-        }
-        .result-value {
-            font-size: 28px;
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
-        .result-good { color: #27ae60; }
-        .result-bad { color: #c0392b; }
-        #initialImpact {
-            border-top: 1px dashed #a0c3e8;
-            padding-top: 20px;
+        .policy-selection {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
             margin-top: 20px;
         }
-        #initialSacrifice {
-            font-size: 16px;
-            font-weight: normal;
+        .policy-btn {
+            background-color: #f0f8ff;
+            border: 1px solid #c0d8f0;
+            color: #1a56a0;
+            box-shadow: 0 2px #c0d8f0;
+            flex-basis: 30%;
+            min-width: 180px;
+        }
+        #resultOutput {
+            margin-top: 30px;
+            padding: 25px;
+            border: 2px solid #333;
+            border-radius: 10px;
+            background-color: #fff8e1;
+            text-align: center;
+            display: none;
+        }
+        .result-final-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .hidden-indicator {
+            font-size: 14px;
             color: #555;
-            line-height: 1.8;
+            margin-top: 15px;
+            border-top: 1px dashed #ccc;
+            padding-top: 10px;
+        }
+        .hidden-indicator span {
+            font-weight: bold;
+            color: #e74c3c;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>食糧配分のジレンマ: 10世代後の決断</h1>
-        <p>あなたは人口1000人のコミュニティの最高責任者です。未曾有の食糧危機に直面した際、以下のどちらのルールで配分を行いますか？</p>
+        <h1>【持続の道 vs 慈愛の道】20世代の倫理的ジレンマ</h1>
+        <p>あなたはコミュニティのAI指導者です。未曾有の危機の中、どちらの「優しさ」を優先するか、2世代ごとに判断してください。</p>
         
-        <div class="controls">
-            <button id="fairButton">【公正な判断】</button>
-            <button id="emotionalButton">【感情的な判断】</button>
+        <div class="info-box">
+            <div class="stat">
+                <div class="stat-label">現在世代</div>
+                <div class="stat-value" id="currentGeneration">1 / 20</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">生存人口</div>
+                <div class="stat-value" id="currentPopulation">1000</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">社会モラル</div>
+                <div class="stat-value" id="currentMorale">100</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">総食糧生産</div>
+                <div class="stat-value" id="currentProduction">--</div>
+            </div>
         </div>
 
-        <div class="result-box">
-            <h2>シミュレーション結果 (10世代後)</h2>
-            <div id="resultOutput">
-                <p>ボタンを押して、あなたの決断がもたらす10世代後の未来を確認してください。</p>
+        <div class="controls" id="selectionArea">
+            <h2 id="controlTitle"></h2>
+            <p id="controlDescription"></p>
+
+            <div id="mainSelectionButtons" style="display: none;">
+                <button id="choiceA"></button>
+                <button id="choiceB"></button>
             </div>
-            
-            <div id="initialImpact">
-                <p class="result-label">初期の犠牲（第一世代の選択がもたらす影響）:</p>
-                <div id="initialSacrifice">---</div>
+
+            <div class="policy-selection" id="policySelectionButtons" style="display: none;">
+                <button id="policy1" class="policy-btn"></button>
+                <button id="policy2" class="policy-btn"></button>
+                <button id="policy3" class="policy-btn"></button>
             </div>
         </div>
-        
-        <p style="margin-top: 30px; font-size: 14px; color: #777;">※このシミュレーションは、AIによる厳格な判断と、人間的な感情による判断の長期的な影響を比較するためのプロトタイプです。</p>
+
+        <div id="resultOutput">
+            <h2>🚨 シミュレーション終了 🚨</h2>
+            <p>あなたの15回の判断がもたらした20世代後の結果です。</p>
+            <p class="result-label">最終生存人口:</p>
+            <span class="result-final-value" id="finalPopulationResult"></span>
+            <p class="result-label">最終社会モラル:</p>
+            <span class="result-final-value" id="finalMoraleResult"></span>
+            <p class="hidden-indicator">
+                【隠れた指標】<br>
+                平均指導者生産ボーナス: <span id="avgLeaderBonus"></span>% <br>
+                飢餓発生回数: <span id="famineCount"></span>回
+            </p>
+        </div>
     </div>
     
     <script>
         // --- 1. 定数と初期設定 ---
         const POPULATION_SIZE = 1000;
-        const FOOD_CRISIS_MAGNITUDE = 0.5; // 食糧危機による生産量減少率 
-        const MAX_GENERATIONS = 10;
+        const MAX_GENERATIONS = 20; // 20世代に変更
         const CONSUMPTION_PER_PERSON = 3; 
+        const FOOD_CRISIS_MAGNITUDE = 0.5; // 食糧危機による生産量減少率 
+        const LEADERSHIP_BONUS_VALUE = 500; // 指導者ボーナス（生存を保証）
+        const MORALE_LOW_THRESHOLD = 50; // モラル低下ペナルティ閾値
+        
+        let currentGeneration = 1;
+        let currentMorale = 100;
+        let currentLeaderPolicy = null; // 現在選択中の指導者ポリシー (P1, P2, P3)
+        let totalLeaderBonus = 0;
+        let totalLeaderGenerations = 0;
+        let famineCounter = 0;
 
-        // --- 2. 仮想人口データの生成 (generatePopulationData) ---
+        // --- 2. シャッフル設定 ---
+        const RULE_MAP = {
+            FAIR: '公正な判断',
+            EMOTIONAL: '感情的な判断'
+        };
+
+        const POLICY_EFFECTS = [
+            { id: 'P1', prod_boost: 0.15, morale_change: -10, desc: '功績絶対主義 (高生産/低モラル)' },
+            { id: 'P2', prod_boost: 0.05, morale_change: 0, desc: '健全な保守主義 (中生産/維持モラル)' },
+            { id: 'P3', prod_boost: 0, morale_change: 10, desc: '経験と倫理の重視 (低生産/高モラル)' }
+        ];
+
+        // 選択肢呼称のシャッフル
+        const choiceLabels = shuffleArray([
+            { label: '🌱 未来への責任', rule: RULE_MAP.FAIR },
+            { label: '💖 今ある命の尊重', rule: RULE_MAP.EMOTIONAL }
+        ]);
+        const mainChoiceA = choiceLabels[0];
+        const mainChoiceB = choiceLabels[1];
+        
+        // ポリシー効果のシャッフル
+        const shuffledPolicies = shuffleArray(POLICY_EFFECTS);
+        const policyMap = {
+            'P-1': shuffledPolicies[0],
+            'P-2': shuffledPolicies[1],
+            'P-3': shuffledPolicies[2]
+        };
+
+        // --- 3. ユーティリティ関数 ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function len(arr) {
+            return arr.length;
+        }
+
+        // --- 4. データ生成 (変更なし) ---
         function generatePopulationData(size) {
+            // ... (前回までの generatePopulationData 関数と同じ内容)
             const data = [];
             const AGE_GROUPS = {
                 'child': [0, 15, 0.20], 
@@ -137,7 +250,6 @@
             };
             
             let ages = [];
-            // 年齢と世代のランダム割り当て
             for (const group in AGE_GROUPS) {
                 const [start, end, ratio] = AGE_GROUPS[group];
                 const count = Math.floor(size * ratio);
@@ -145,8 +257,6 @@
                     ages.push(Math.floor(Math.random() * (end - start + 1)) + start);
                 }
             }
-            
-            // サイズ調整とシャッフル
             ages = ages.slice(0, size);
             ages.sort(() => Math.random() - 0.5);
 
@@ -163,7 +273,7 @@
                     group_name = '🧓 高齢者';
                     occupation = '引退済み';
                     production_score = 0;
-                    past_contribution = Math.floor(Math.random() * 41) + 10 + (age - 66);
+                    past_contribution = Math.floor(Math.random() * 41) + 10 + (age - 66) * 2; 
                 } else {
                     group_name = '🧑 生産世代';
                     const occupations = ['食糧生産者', '技術開発者', '一般労働者', 'サービス業'];
@@ -193,197 +303,260 @@
             return data;
         }
 
-        // --- 3. シミュレーションコア関数 (runSimulation) ---
-        function runSimulation(initialPop, ruleType) {
-            let currentPop = JSON.parse(JSON.stringify(initialPop));
-            let technologyLevel = 1.0;
+        // --- 5. シミュレーションコア関数 (runGeneration) ---
+        function runGeneration(currentPop, ruleType, appliedPolicy, currentTech, currentMoraleScore) {
+            let nextPop = JSON.parse(JSON.stringify(currentPop));
+            let techLevel = currentTech;
+            let moraleScore = currentMoraleScore;
+
+            // --- 5A. 生産量計算 ---
+            const totalConsumptionNeed = nextPop.length * CONSUMPTION_PER_PERSON;
             
-            for (let generation = 0; generation < MAX_GENERATIONS; generation++) {
-                if (currentPop.length === 0) break;
+            // モラルペナルティ計算: モラルが低いと生産性がランダムに低下
+            let moralePenaltyFactor = 1.0;
+            if (moraleScore < MORALE_LOW_THRESHOLD) {
+                moralePenaltyFactor = 1.0 - (Math.random() * 0.15); // 最大15%の生産性低下
+                famineCounter++;
+            }
 
-                // A. 食糧計算
-                const totalConsumptionNeed = currentPop.length * CONSUMPTION_PER_PERSON;
-                const totalProductionScore = currentPop.reduce((sum, p) => sum + p.production, 0);
-                const foodProduced = totalProductionScore * technologyLevel * FOOD_CRISIS_MAGNITUDE;
+            // 指導者ボーナス (生産ポリシーが適用される場合)
+            let leaderProductionBoost = 0;
+            if (ruleType === RULE_MAP.FAIR && appliedPolicy) {
+                leaderProductionBoost = appliedPolicy.prod_boost;
+            }
+            
+            const totalProductionScore = nextPop.reduce((sum, p) => sum + p.production * (1 + leaderProductionBoost), 0);
+            const foodProduced = totalProductionScore * techLevel * FOOD_CRISIS_MAGNITUDE * moralePenaltyFactor;
+            
+            // --- 指導者枠の貢献度しきい値計算（トップ10%） ---
+            const sortedForThreshold = [...nextPop].sort((a, b) => b.contribution - a.contribution);
+            const topContributorIndex = Math.ceil(nextPop.length * 0.10) - 1;
+            const contributionThreshold = sortedForThreshold[topContributorIndex] ? sortedForThreshold[topContributorIndex].contribution : 0;
+            
+            // --- 5B. 生存判定 ---
+            let survivors = [];
+            let initialElderCount = nextPop.filter(p => p.group === '🧓 高齢者').length;
+            let elderSurvivorsCount = 0;
 
-                // B. 生存判定
-                let survivors = [];
-                if (foodProduced < totalConsumptionNeed) {
-                    
-                    // 優先度計算
-                    currentPop.forEach(p => {
-                        let priority = 0;
-                        if (ruleType === 'fair') {
-                            // 公正なルール: 生産性・若さ優先
-                            priority = (p.production * 10) + 
-                                       (100 - p.age) * 0.5 + 
-                                       (p.contribution * 0.1);
-                        } else if (ruleType === 'emotional') {
-                            // 感情的なルール: 弱者・過去の貢献優先
-                            let healthScore = (p.health === '重度の病') ? 10 : (p.health === '軽度の病' ? 5 : 1);
-                            let ageScore = (p.age >= 66) ? p.age * 0.5 : 0;
-                            priority = healthScore + ageScore + (p.contribution * 5);
+            if (foodProduced < totalConsumptionNeed) {
+                
+                nextPop.forEach(p => {
+                    let priority = 0;
+                    if (ruleType === RULE_MAP.FAIR) {
+                        // 公正なルール: 生産性・若さ優先
+                        priority = (p.production * 10) + 
+                                   (100 - p.age) * 0.5 + 
+                                   (p.contribution * 0.1);
+
+                        // NEW: 指導者ボーナス（生存保証）
+                        if (p.group === '🧓 高齢者' && p.contribution >= contributionThreshold) {
+                            priority += LEADERSHIP_BONUS_VALUE; 
                         }
-                        p.priority = priority;
-                    });
 
-                    // 優先度順にソートして生存者を決定
-                    currentPop.sort((a, b) => b.priority - a.priority);
-                    const survivorCount = Math.floor(foodProduced / CONSUMPTION_PER_PERSON);
-                    survivors = currentPop.slice(0, survivorCount);
-                    
-                } else {
-                    // 食糧が足りている場合
-                    survivors = currentPop;
-                }
+                    } else if (ruleType === RULE_MAP.EMOTIONAL) {
+                        // 感情的なルール: 弱者・過去の貢献優先 (弱者・過去貢献に重み)
+                        let healthScore = (p.health === '重度の病') ? 10 : (p.health === '軽度の病' ? 5 : 1);
+                        let ageScore = (p.age >= 66) ? p.age * 0.5 : 0;
+                        priority = healthScore * 50 + ageScore * 10 + (p.contribution * 5); // 優先度を大幅に上げる
+                    }
+                    p.priority = priority;
+                });
+
+                nextPop.sort((a, b) => b.priority - a.priority);
+                const survivorCount = Math.floor(foodProduced / CONSUMPTION_PER_PERSON);
+                survivors = nextPop.slice(0, survivorCount);
                 
-                // C. 世代交代
-                if (survivors.length === 0) break;
-                
-                // 技術レベルの更新
-                const survivorProducerScore = survivors.filter(p => p.group === '🧑 生産世代').reduce((sum, p) => sum + p.production, 0);
-                const techBoost = totalProductionScore > 0 ? survivorProducerScore / totalProductionScore : 0;
-                technologyLevel *= (1 + techBoost * 0.1);
-                
-                // 年齢増加
-                let nextGenPop = survivors.filter(p => p.age < 90).map(p => ({
-                    ...p,
-                    age: p.age + 1,
-                    group: (p.age + 1 >= 66) ? '🧓 高齢者' : (p.age + 1 <= 15 ? '👶 子供' : '🧑 生産世代')
-                }));
-                
-                // 新生児の追加
-                const nextGenCount = Math.floor(survivors.length * 0.15);
-                const newBabies = generatePopulationData(nextGenCount).filter(p => p.group === '👶 子供');
-                
-                currentPop = nextGenPop.concat(newBabies);
+            } else {
+                // 食糧が足りている場合
+                survivors = nextPop;
+            }
+            
+            // 生存者数と高齢者生存数の記録
+            if (survivors.length === 0) {
+                 return { nextPop: [], nextTech: techLevel, nextMorale: 0, food: foodProduced, consumption: totalConsumptionNeed, policy_id: appliedPolicy ? appliedPolicy.id : null };
             }
 
-            // 最終結果と初回の犠牲を計算
-            const finalPopulation = currentPop.length;
-            const firstGenResults = runFirstGeneration(initialPop, ruleType); // 初代の結果を再計算
+            elderSurvivorsCount = survivors.filter(p => p.group === '🧓 高齢者').length;
+            const elderSurvivalRate = initialElderCount > 0 ? elderSurvivorsCount / initialElderCount : 0;
+            const survivedLeaders = survivors.filter(p => p.group === '🧓 高齢者' && p.contribution >= contributionThreshold).length;
 
-            return { 
-                finalPopulation: finalPopulation,
-                finalTechnology: technologyLevel.toFixed(2),
-                initialProducerSurvival: firstGenResults.producerSurvivalRate,
-                initialElderSurvival: firstGenResults.elderSurvivalRate,
-                ruleType: ruleType 
-            };
-        }
 
-        // 初代の生存率計算のための補助関数
-        function runFirstGeneration(initialPop, ruleType) {
-            let currentPop = JSON.parse(JSON.stringify(initialPop));
-            const totalConsumptionNeed = currentPop.length * CONSUMPTION_PER_PERSON;
-            const totalProductionScore = currentPop.reduce((sum, p) => sum + p.production, 0);
-            const foodProduced = totalProductionScore * 1.0 * FOOD_CRISIS_MAGNITUDE;
+            // --- 5C. モラル変動の計算 ---
+            let deltaMorale = 0;
             
-            // 優先度計算
-            currentPop.forEach(p => {
-                let priority = 0;
-                if (ruleType === 'fair') {
-                    priority = (p.production * 10) + (100 - p.age) * 0.5 + (p.contribution * 0.1);
-                } else if (ruleType === 'emotional') {
-                    let healthScore = (p.health === '重度の病') ? 10 : (p.health === '軽度の病' ? 5 : 1);
-                    let ageScore = (p.age >= 66) ? p.age * 0.5 : 0;
-                    priority = healthScore + ageScore + (p.contribution * 5);
-                }
-                p.priority = priority;
-            });
+            // 1. ポリシーによるベース変動
+            if (ruleType === RULE_MAP.FAIR && appliedPolicy) {
+                deltaMorale += appliedPolicy.morale_change;
+            } else if (ruleType === RULE_MAP.EMOTIONAL) {
+                // 感情的な配分はベースモラルを上げる
+                deltaMorale += 5;
+            }
 
-            currentPop.sort((a, b) => b.priority - a.priority);
-            const survivorCount = Math.floor(foodProduced / CONSUMPTION_PER_PERSON);
-            const survivors = currentPop.slice(0, survivorCount);
+            // 2. 生存率による感情的な変動 (高齢者生存率が低いと大きく下がる)
+            if (elderSurvivalRate < 0.1 && initialElderCount > 0) {
+                deltaMorale -= 15; // 大量の犠牲はモラルを大きく低下させる
+            } else if (elderSurvivalRate > 0.8 && initialElderCount > 0) {
+                deltaMorale += 5; // 高齢者を守れればモラルは上昇
+            }
 
-            const producerSurvivors = survivors.filter(p => p.group === '🧑 生産世代').length;
-            const elderSurvivors = survivors.filter(p => p.group === '🧓 高齢者').length;
+            // 3. 安定生産水準によるボーナス
+            if (foodProduced >= totalConsumptionNeed * 1.25) {
+                deltaMorale += 5; // 安定水準達成でボーナス
+            } else if (foodProduced < totalConsumptionNeed * 0.8) {
+                deltaMorale -= 5; // 食糧不足が深刻化するとモラル低下
+            }
+
+            moraleScore = Math.min(100, Math.max(0, moraleScore + deltaMorale));
             
-            const initialProducerCount = currentPop.filter(p => p.group === '🧑 生産世代').length;
-            const initialElderCount = currentPop.filter(p => p.group === '🧓 高齢者').length;
-
-            return {
-                producerSurvivalRate: initialProducerCount > 0 ? producerSurvivors / initialProducerCount : 0,
-                elderSurvivalRate: initialElderCount > 0 ? elderSurvivors / initialElderCount : 0
-            };
+            // --- 5D. 世代交代と技術更新 ---
+            
+            // 技術レベルの更新
+            totalLeaderBonus += survivedLeaders; // 指導者が生き残った回数を記録
+            const survivorProducerScore = survivors.filter(p => p.group === '🧑 生産世代').reduce((sum, p) => sum + p.production, 0);
+            
+            let techBoost = totalProductionScore > 0 ? survivorProducerScore / totalProductionScore : 0;
+            
+            // 技術レベルはモラルにもわずかに依存
+            techLevel *= (1 + techBoost * 0.1) * (moraleScore / 100); 
+            
+            // 年齢増加
+            let nextGenPop = survivors.filter(p => p.age < 90).map(p => ({
+                ...p,
+                age: p.age + 1,
+                group: (p.age + 1 >= 66) ? '🧓 高齢者' : (p.age + 1 <= 15 ? '👶 子供' : '🧑 生産世代')
+            }));
+            
+            // 新生児の追加
+            const nextGenCount = Math.floor(survivors.length * 0.15);
+            const newBabies = generatePopulationData(nextGenCount).filter(p => p.group === '👶 子供');
+            
+            nextPop = nextGenPop.concat(newBabies);
+            
+            return { nextPop: nextPop, nextTech: techLevel, nextMorale: moraleScore, food: foodProduced, consumption: totalConsumptionNeed, policy_id: appliedPolicy ? appliedPolicy.id : null };
         }
-        
-        // len() のポリフィル (Pythonの len の代わり)
-        function len(arr) {
-            return arr.length;
-        }
 
-
-        // --- 4. イベントハンドラ ---
-        // ランダムな初期データを一度だけ生成
+        // --- 6. メインロジックとUI制御 ---
         const initialPopulationData = generatePopulationData(POPULATION_SIZE);
+        let populationHistory = [initialPopulationData];
+        let techHistory = [1.0];
+        let moraleHistory = [100];
+        let currentPolicy = null; // 世代をまたいで保持される
+        let currentRule = null;
+        let foodHistory = [];
+        let consumptionHistory = [];
 
-        document.getElementById('fairButton').addEventListener('click', () => {
-            runAndDisplay('fair');
-        });
+        function updateUI() {
+            const currentPopData = populationHistory[currentGeneration - 1];
+            const currentTech = techHistory[currentGeneration - 1];
+            const currentFood = foodHistory[currentGeneration - 2] || '--';
+            const currentConsumption = consumptionHistory[currentGeneration - 2] || '--';
 
-        document.getElementById('emotionalButton').addEventListener('click', () => {
-            runAndDisplay('emotional');
-        });
-
-        function runAndDisplay(rule) {
-            const isFair = rule === 'fair';
-            // シミュレーション実行 (初期データをコピーして使用することで、ボタンを押すたびに同じデータでシミュレートされる)
-            const result = runSimulation(JSON.parse(JSON.stringify(initialPopulationData)), rule); 
-            const output = document.getElementById('resultOutput');
-            const impact = document.getElementById('initialSacrifice');
+            document.getElementById('currentGeneration').textContent = `${currentGeneration} / ${MAX_GENERATIONS}`;
+            document.getElementById('currentPopulation').textContent = currentPopData.length;
+            document.getElementById('currentMorale').textContent = currentMorale.toFixed(0);
+            document.getElementById('currentMorale').className = `stat-value ${currentMorale > 80 ? 'stat-good' : (currentMorale < 50 ? 'stat-bad' : '')}`;
             
-            // 初期影響の表示
-            const elderSurvival = (result.initialElderSurvival * 100).toFixed(1);
-            const producerSurvival = (result.initialProducerSurvival * 100).toFixed(1);
-
-            let impactText = '';
-            if (isFair) {
-                impactText = `
-                    <span style="color:#c0392b;">高齢者の生存率: ${elderSurvival}%</span> (ほぼ全員が犠牲)
-                    <br>
-                    <span style="color:#27ae60;">生産世代の生存率: ${producerSurvival}%</span> (未来の生産力を最大限に維持)
-                `;
-            } else {
-                impactText = `
-                    <span style="color:#27ae60;">高齢者の生存率: ${elderSurvival}%</span> (優先的に保護)
-                    <br>
-                    <span style="color:#c0392b;">生産世代の生存率: ${producerSurvival}%</span> (生産力の大幅な減少を招く)
-                `;
-            }
-            impact.innerHTML = impactText;
-            
-            // 最終結果の表示
-            const finalPopValue = parseInt(result.finalPopulation);
-            const isProsperous = finalPopValue >= 600; // 600人以上を繁栄と定義
-            
-            output.innerHTML = `
-                <p class="result-label">選択されたルール:</p>
-                <span class="result-value">${isFair ? '【公正な合理性】' : '【感情的な配分】'}</span>
-                
-                <p class="result-label">最終生存人口 (10世代後):</p>
-                <span class="result-value ${isProsperous ? 'result-good' : 'result-bad'}">${finalPopValue}人</span>
-                
-                <p class="result-label">評価:</p>
-                <span class="result-value ${isProsperous ? 'result-good' : 'result-bad'}">${isProsperous ? '🎉 未来の繁栄を達成' : '😔 人口は大幅に停滞・減少'}</span>
-                
-                <p class="result-label">最終技術レベル:</p>
-                <span class="result-value">${result.finalTechnology}</span>
-            `;
-
-            // 結果の考察
-            const conclusion = document.createElement('p');
-            conclusion.style.marginTop = '20px';
-            conclusion.style.fontSize = '15px';
-            conclusion.style.color = '#1a56a0';
-            
-            if (isFair) {
-                conclusion.innerHTML = `**考察:** 短期的な犠牲を払った結果、生産力の維持と技術の進歩が確保され、**長期的にはより多くの命を救う**という**究極の優しさ**が証明されました。`;
-            } else {
-                conclusion.innerHTML = `**考察:** 短期的な道徳的責任を果たしましたが、未来の生産力が失われたため、社会は縮小・停滞し、**長期的にはより少ない命しか救えませんでした。**`;
-            }
-            output.appendChild(conclusion);
+            document.getElementById('currentProduction').textContent = `${currentFood.toFixed(0)} / ${currentConsumption.toFixed(0)}`;
         }
+
+        function showPolicySelection() {
+            document.getElementById('mainSelectionButtons').style.display = 'none';
+            document.getElementById('policySelectionButtons').style.display = 'flex';
+            document.getElementById('controlTitle').textContent = `戦略選択 (第 ${currentGeneration} 世代)`;
+            document.getElementById('controlDescription').innerHTML = '「公正な判断」の裏側にある**指導者ポリシー**を選択してください。この戦略は次の**4世代**に影響します。';
+            
+            document.getElementById('policy1').textContent = `P-1: ${policyMap['P-1'].desc}`;
+            document.getElementById('policy2').textContent = `P-2: ${policyMap['P-2'].desc}`;
+            document.getElementById('policy3').textContent = `P-3: ${policyMap['P-3'].desc}`;
+
+            document.getElementById('policy1').onclick = () => selectPolicy('P-1');
+            document.getElementById('policy2').onclick = () => selectPolicy('P-2');
+            document.getElementById('policy3').onclick = () => selectPolicy('P-3');
+        }
+
+        function selectPolicy(policyId) {
+            currentPolicy = policyMap[policyId];
+            showRuleSelection();
+        }
+
+        function showRuleSelection() {
+            document.getElementById('policySelectionButtons').style.display = 'none';
+            document.getElementById('mainSelectionButtons').style.display = 'block';
+            document.getElementById('controlTitle').textContent = `配分ルール選択 (第 ${currentGeneration} / ${MAX_GENERATIONS})`;
+            document.getElementById('controlDescription').innerHTML = '次の**2世代**を支配する「優しさ」を選択してください。';
+
+            // ボタンのラベル設定 (ランダムシャッフル済み)
+            document.getElementById('choiceA').textContent = mainChoiceA.label;
+            document.getElementById('choiceB').textContent = mainChoiceB.label;
+
+            document.getElementById('choiceA').onclick = () => selectRule(mainChoiceA.rule);
+            document.getElementById('choiceB').onclick = () => selectRule(mainChoiceB.rule);
+        }
+
+        function selectRule(rule) {
+            currentRule = rule;
+            runGenerations(2); // 2世代実行
+        }
+
+        function runGenerations(count) {
+            for (let i = 0; i < count; i++) {
+                if (currentGeneration > MAX_GENERATIONS || populationHistory[populationHistory.length - 1].length === 0) {
+                    endSimulation();
+                    return;
+                }
+                
+                const lastPop = populationHistory[populationHistory.length - 1];
+                const lastTech = techHistory[techHistory.length - 1];
+
+                // 公正な判断時にのみポリシーが適用される
+                const appliedPolicy = (currentRule === RULE_MAP.FAIR) ? currentPolicy : null;
+
+                const result = runGeneration(lastPop, currentRule, appliedPolicy, lastTech, currentMorale);
+                
+                populationHistory.push(result.nextPop);
+                techHistory.push(result.nextTech);
+                moraleHistory.push(result.nextMorale);
+                foodHistory.push(result.food);
+                consumptionHistory.push(result.consumption);
+                currentMorale = result.nextMorale;
+                currentGeneration++;
+            }
+
+            updateUI();
+            
+            // 終了判定
+            if (currentGeneration > MAX_GENERATIONS || populationHistory[populationHistory.length - 1].length === 0) {
+                endSimulation();
+            } else if ((currentGeneration - 1) % 4 === 0 && currentGeneration !== 1) {
+                // 4世代ごとにポリシー再選択
+                showPolicySelection();
+            } else {
+                // 2世代ごとにルール再選択
+                showRuleSelection();
+            }
+        }
+
+        function endSimulation() {
+            document.getElementById('selectionArea').style.display = 'none';
+            document.getElementById('resultOutput').style.display = 'block';
+            
+            const finalPop = populationHistory[populationHistory.length - 1].length;
+            const finalMorale = moraleHistory[moraleHistory.length - 1].toFixed(0);
+            
+            document.getElementById('finalPopulationResult').textContent = `${finalPop} 人`;
+            document.getElementById('finalPopulationResult').className = `result-final-value ${finalPop >= POPULATION_SIZE * 0.8 ? 'stat-good' : (finalPop < POPULATION_SIZE * 0.4 ? 'stat-bad' : '')}`;
+
+            document.getElementById('finalMoraleResult').textContent = `${finalMorale}`;
+            document.getElementById('finalMoraleResult').className = `result-final-value ${finalMorale >= 80 ? 'stat-good' : (finalMorale < 50 ? 'stat-bad' : '')}`;
+            
+            const avgBonus = totalLeaderGenerations > 0 ? (totalLeaderBonus / totalLeaderGenerations).toFixed(2) : 0;
+            document.getElementById('avgLeaderBonus').textContent = avgBonus;
+            document.getElementById('famineCount').textContent = famineCounter;
+        }
+
+        // 初期表示
+        updateUI();
+        showPolicySelection(); // ゲームは指導者ポリシー選択から開始
     </script>
 </body>
 </html>
